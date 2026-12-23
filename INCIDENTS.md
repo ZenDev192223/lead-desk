@@ -41,3 +41,7 @@
 **How I found it:** Looked for database queries inside loops in `GET /api/leads`.
 
 **Cause:** Two extra queries per lead (owner and note count). With 400 leads that is about 800 round trips at 10 ms each, roughly 8 seconds.
+
+**Fix:** Fetch everything in one query and add an index on `notes.lead_id` for the counts.
+
+**Test:** `test/list-performance.test.js` checks the query count with 50 leads. It was 102 before and 2 after.
