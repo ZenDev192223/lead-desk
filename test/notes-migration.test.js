@@ -1,4 +1,4 @@
-import {test} from `node:test`;
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,11 +9,20 @@ import { addUser } from './helpers.js';
 test('notes written before content column keep their text',()=>{
 
     const oldMigrations = mkdtempSync(join(tmpdir(),'migrations-'));
-    for(const file of ['001_init.sql','002_notest.sql']) {
-        copyFileSync(join(`server/migrations`,file),join(oldMigrations))
+    for(const file of ['001_init.sql','002_notes.sql']) {
+        copyFileSync(join(`server/migrations`,file),join(oldMigrations, file))
     }
 
-    const db = openDB(':memory:');
+    const db = openDb(':memory:');
     migrate(db,oldMigrations)
+
+    addUser(db,{id: 1, role: `admin`,team: `sales`});
+    db.exec("INSERT INTO leads (id, name, email, message) VALUES (1, 'A', 'a@mail.example', 'Hi')");
+    db.exec("INSERT INTO notes (lead_id, author_id, body) VALUES (1, 1, 'Called the client')");
+
+    migrate(db);
+
+    const note = db.prepare('SELECT content FROM notes').get();
+    assert.equal(note.content,'Called the client');
 
 })
