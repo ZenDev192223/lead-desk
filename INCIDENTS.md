@@ -65,3 +65,17 @@
 **How I found it:** The form sends a `submission_id`, so I checked how the API uses it.
 
 **Cause:** The ID was saved but never checked, so each tap created a lead and sent an email.
+
+**Fix:** A unique index on `submission_id`, and the lead is saved before the email is sent. A check-then-insert would not be safe with several Lambda copies. Migration 006 handles existing duplicates without deleting leads.
+
+**Test:** `test/duplicates.test.js` sends two identical requests at once. It failed before the fix and passes after.
+
+
+## Test command
+`npm test` failed on Node 22 because `node --test test/` does not search the folder. Changed the script to `node --test`.
+
+
+## Other things noticed
+- `/api/internal/digest` has no authentication.
+- Requests without a `submission_id` are not de-duplicated.
+- If the thank-you email fails, it is logged but not retried.
