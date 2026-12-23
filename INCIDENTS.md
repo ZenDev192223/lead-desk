@@ -6,3 +6,14 @@
 
 **Cause:** The UPDATE used `WHERE content is NOT NULL`. A new column is NULL in every row,so nothing was copied. the text was still safe in 'body'.
 
+**Fix:** Added migration 004 to copy `body` into empty `content`. I didn't edit 003 because it has already run in production. Also fixed the seed script.
+
+**Test:** `test/notes-migration.test.js` writes a note before 003, runs all migrations and checks the text. It failed before the fix and passes after.
+
+## 1. Late-night leads missing from the summary
+
+**Report:** Leads that come in late at night are missing from the next morning's summary.
+
+**How I found it:** Checked how `digest.js` calculates "yesterday" and ran it with the server timezone set to UTC.
+
+**Cause:** The start time had no timezone, so it used the server's clock. Lambda defaults to UTC even in Mumbai, so the window began at 5:30 AM IST. Leads from midnight to 5:30 AM were in no summary.
