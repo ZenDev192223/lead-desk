@@ -17,3 +17,7 @@
 **How I found it:** Checked how `digest.js` calculates "yesterday" and ran it with the server timezone set to UTC.
 
 **Cause:** The start time had no timezone, so it used the server's clock. Lambda defaults to UTC even in Mumbai, so the window began at 5:30 AM IST. Leads from midnight to 5:30 AM were in no summary.
+
+**Fix:** Added `+05:30` to the start time, matching the end time.
+
+**Test:** `test/digest.test.js` runs in UTC and checks leads on both sides of each midnight. It failed before the fix and passes after.
