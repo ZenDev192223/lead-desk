@@ -21,3 +21,12 @@
 **Fix:** Added `+05:30` to the start time, matching the end time.
 
 **Test:** `test/digest.test.js` runs in UTC and checks leads on both sides of each midnight. It failed before the fix and passes after.
+
+## 2. "Leads today" drops to zero
+
+**Report:** The counter sometimes resets on the live site but works on a laptop.
+
+**How I found it:** Traced `/api/stats` to a variable in `app.js`, then compared that with the production notes in the README.
+
+**Cause:** The count was held in memory. Lambda runs several copies, each with its own count, and new copies start at zero. A laptop runs only one.
+
