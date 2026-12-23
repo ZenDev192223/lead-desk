@@ -30,3 +30,14 @@
 
 **Cause:** The count was held in memory. Lambda runs several copies, each with its own count, and new copies start at zero. A laptop runs only one.
 
+**Fix:** Count today's leads (IST) from the database, which all copies share.
+
+**Test:** `test/stats.test.js` inserts leads without going through the API instance and checks the count. It failed before the fix and passes after.
+
+## 3. Lead list is slow
+
+**Report:** The list takes several seconds with a few hundred leads.
+
+**How I found it:** Looked for database queries inside loops in `GET /api/leads`.
+
+**Cause:** Two extra queries per lead (owner and note count). With 400 leads that is about 800 round trips at 10 ms each, roughly 8 seconds.
