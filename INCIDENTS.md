@@ -53,3 +53,15 @@
 **How I found it:** Checked the access rules in `access.js`, then every route that reads a lead.
 
 **Cause:** Managers got the same unfiltered query as admins. The single-lead and add-note routes also had no permission check.
+
+**Fix:** Filtered managers by team and applied the same rule to all three routes. Hidden leads return 404, so their existence isn't revealed.
+
+**Test:** `test/access.test.js` checks the list, detail and note routes as a sales manager.
+
+## 6. Duplicate leads and thank-you emails
+
+**Report:** Some people get the message twice and appear twice in the list.
+
+**How I found it:** The form sends a `submission_id`, so I checked how the API uses it.
+
+**Cause:** The ID was saved but never checked, so each tap created a lead and sent an email.
