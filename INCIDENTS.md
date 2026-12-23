@@ -45,3 +45,11 @@
 **Fix:** Fetch everything in one query and add an index on `notes.lead_id` for the counts.
 
 **Test:** `test/list-performance.test.js` checks the query count with 50 leads. It was 102 before and 2 after.
+
+## 4. Sales manager sees Accounts leads
+
+**Report:** A sales manager can see Accounts team leads.
+
+**How I found it:** Checked the access rules in `access.js`, then every route that reads a lead.
+
+**Cause:** Managers got the same unfiltered query as admins. The single-lead and add-note routes also had no permission check.
