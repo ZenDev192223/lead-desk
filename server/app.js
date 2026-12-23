@@ -60,7 +60,11 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
   });
 
   app.get('/api/stats', (req, res) => {
-    res.json({ leadsToday });
+    const today = new Date(clock().getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const start = new Date(`${today}T00:00:00+05:30`).toISOString();
+    const { count } = db.prepare('SELECT COUNT(*) AS count FROM leads WHERE created_at >= ?').get(start);
+    res.json({ leadsToday: count });
+    
   });
 
   app.get('/api/leads', requireUser, (req, res) => {
